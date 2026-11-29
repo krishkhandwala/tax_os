@@ -12,12 +12,45 @@ import {
   User,
   ShieldCheck,
   AlertTriangle,
-  Globe
+  Briefcase,
+  Users,
+  Sparkles
 } from "lucide-react";
 
 export default function Header() {
   const [selectedFY, setSelectedFY] = useState("2024-25");
   const [showNotifications, setShowNotifications] = useState(false);
+  const [showWorkspaceMenu, setShowWorkspaceMenu] = useState(false);
+  const [currentWorkspace, setCurrentWorkspace] = useState("BUSINESS");
+
+  const workspaces = [
+    {
+      id: "BUSINESS",
+      name: "Sharma & Associates LLP",
+      category: "Business Workspace",
+      pan: "AAACT1234D",
+      gstin: "27AAACT1234D1Z5",
+      type: "FIRM / PGBP"
+    },
+    {
+      id: "INDIVIDUAL",
+      name: "Rajesh Sharma (Individual Assessee)",
+      category: "Individual Taxpayer Workspace",
+      pan: "AAAPS9920F",
+      gstin: "N/A",
+      type: "Salary & Capital Gains"
+    },
+    {
+      id: "CA_FIRM",
+      name: "Sharma & Partners, Chartered Accountants",
+      category: "CA Firm & Tax Professional Practice",
+      pan: "AAACF8831A",
+      gstin: "27AAACF8831A1Z8",
+      type: "Multi-Client Practice (42 Clients)"
+    }
+  ];
+
+  const activeWs = workspaces.find((w) => w.id === currentWorkspace) || workspaces[0];
 
   return (
     <header className="h-14 bg-slate-900 border-b border-slate-800 flex items-center justify-between px-6 shrink-0 z-20">
@@ -35,8 +68,57 @@ export default function Header() {
 
       {/* Control Strip */}
       <div className="flex items-center space-x-4">
+        {/* Workspace Switcher */}
+        <div className="relative">
+          <button
+            onClick={() => setShowWorkspaceMenu(!showWorkspaceMenu)}
+            className="flex items-center space-x-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 rounded-lg text-xs text-slate-200 transition"
+          >
+            <Briefcase className="w-3.5 h-3.5 text-accent" />
+            <div className="text-left">
+              <span className="font-semibold block leading-tight">{activeWs.name}</span>
+              <span className="text-[10px] text-slate-400 block">{activeWs.category}</span>
+            </div>
+            <ChevronDown className="w-3 h-3 text-slate-400 ml-1" />
+          </button>
+
+          {showWorkspaceMenu && (
+            <div className="absolute right-0 mt-2 w-80 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl py-2 z-50">
+              <div className="px-3 py-1.5 border-b border-slate-800 text-[10px] font-mono uppercase text-slate-400">
+                Switch Target Tax Workspace
+              </div>
+              <div className="p-1 space-y-1">
+                {workspaces.map((ws) => (
+                  <button
+                    key={ws.id}
+                    onClick={() => {
+                      setCurrentWorkspace(ws.id);
+                      setShowWorkspaceMenu(false);
+                    }}
+                    className={`w-full text-left p-2.5 rounded-lg transition text-xs ${
+                      currentWorkspace === ws.id
+                        ? "bg-[#1C1E5D] text-white border border-[#2E2D8E]"
+                        : "text-slate-300 hover:bg-slate-800"
+                    }`}
+                  >
+                    <div className="font-bold flex items-center justify-between">
+                      <span>{ws.name}</span>
+                      {currentWorkspace === ws.id && <span className="text-[10px] text-accent font-bold">ACTIVE</span>}
+                    </div>
+                    <div className="text-[10px] text-slate-400 mt-0.5">{ws.category}</div>
+                    <div className="flex items-center space-x-2 mt-1.5 text-[10px] font-mono text-slate-400">
+                      <span className="bg-slate-800 px-1.5 py-0.2 rounded">PAN: {ws.pan}</span>
+                      <span className="bg-slate-800 px-1.5 py-0.2 rounded">{ws.type}</span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+
         {/* Rules Engine Status Badge */}
-        <div className="hidden md:flex items-center space-x-1.5 bg-[#1C1E5D] border border-[#2E2D8E] px-2.5 py-1 rounded-md text-[11px] font-mono text-slate-200">
+        <div className="hidden lg:flex items-center space-x-1.5 bg-[#1C1E5D] border border-[#2E2D8E] px-2.5 py-1 rounded-md text-[11px] font-mono text-slate-200">
           <ShieldCheck className="w-3.5 h-3.5 text-accent" />
           <span>Tax Engine:</span>
           <span className="text-accent font-semibold">FA 2024 No.2 Active</span>
@@ -99,12 +181,8 @@ export default function Header() {
 
         {/* User Avatar */}
         <div className="flex items-center space-x-2 pl-2 border-l border-slate-800">
-          <div className="w-7 h-7 rounded-full bg-[#2E2D8E] border border-accent/40 flex items-center justify-center text-white font-semibold text-xs">
-            CA
-          </div>
-          <div className="hidden sm:block text-left">
-            <div className="text-xs font-semibold text-slate-200">R. Sharma, FCA</div>
-            <div className="text-[10px] text-accent">Tax Lead Partner</div>
+          <div className="w-8 h-8 rounded-full bg-accent text-slate-900 flex items-center justify-center font-bold text-xs ring-2 ring-accent/30">
+            RS
           </div>
         </div>
       </div>

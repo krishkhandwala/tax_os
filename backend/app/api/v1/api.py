@@ -8,12 +8,18 @@ from app.api.v1.endpoints import (
     compliance,
     amendments,
     reports,
-    ai_lab
+    ai_lab,
+    transactions,
+    digital_twin,
+    simulations
 )
 
 api_router = APIRouter()
 api_router.include_router(auth.router, prefix="/auth", tags=["Authentication & Tenancy"])
 api_router.include_router(tax.router, prefix="/tax", tags=["Deterministic Tax Computation"])
+api_router.include_router(transactions.router, prefix="/transactions", tags=["Transaction Intelligence & Classification"])
+api_router.include_router(digital_twin.router, prefix="/digital-twin", tags=["Adaptive Tax Digital Twin"])
+api_router.include_router(simulations.router, prefix="/simulations", tags=["Counterfactual Scenario Simulation"])
 api_router.include_router(research.router, prefix="/research", tags=["AI Tax Analyst & Legal Research"])
 api_router.include_router(ai_lab.router, prefix="/ai", tags=["AI Research Lab & Model Trainer"])
 api_router.include_router(documents.router, prefix="/documents", tags=["Tax Document Intelligence"])

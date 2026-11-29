@@ -1,77 +1,217 @@
-# TaxOS System Architecture
+# TaxOS System Architecture & Design Specification
 
-## Overview
-**TaxOS** is an enterprise-grade AI-powered tax intelligence, deterministic computation, and compliance platform tailored for the Indian taxation ecosystem. It covers Income Tax (including the legal transition between the Income-tax Act, 1961 and the Income-tax Act, 2025), GST reconciliation, tax document intelligence, audit risk detection, and legislative amendment tracking.
+TaxOS is India's Intelligent Tax Research, Computation & Compliance Platform, combining an **Adaptive Tax Digital Twin**, **Transaction Intelligence Graph**, **Deterministic Computation Rules**, and **Neuro-Symbolic Legal AI**.
 
-## Guiding Architectural Principles
-1. **Zero-LLM Math**: The LLM is never used for arithmetic or statutory rule execution. All tax computations are performed by deterministic, testable Python calculation engines with full lineage and audit breakdown.
-2. **Authoritative Legal Lineage**: Every legal reference, tax rate, and compliance rule is tethered to official gazette notifications, CBDT/CBIC circulars, or statutory sections. Outdated provisions are flagged; historical queries are supported.
-3. **Multi-Tenant Security & Isolation**: Strict organisation-level data isolation, role-based access control (RBAC), encrypted document storage, and parameterized queries.
-4. **Resilient Document Intelligence**: Hybrid OCR and structured parser architecture with confidence scoring, bounding coordinates, and human-in-the-loop review before entering computation pipelines.
-5. **Modern Enterprise UI**: High-density, professional fintech aesthetic with deep navy/slate themes, crystal clear data hierarchy, and responsive feedback.
+---
 
-## High-Level Topology
+## 1. Overall System Architecture
 
+```mermaid
+flowchart TD
+    subgraph ClientLayer["Frontend Layer (Next.js 14 App Router)"]
+        UI_Dash["Executive Dashboard"]
+        UI_Twin["Adaptive Digital Twin"]
+        UI_Txn["Transaction Intelligence"]
+        UI_Analyst["AI Tax Analyst (Self-RAG)"]
+        UI_Calc["Deterministic S.115BAC Calculator"]
+        UI_Sim["Counterfactual Scenario Simulator"]
+        UI_GST["GST 2B Reconciler"]
+    end
+
+    subgraph APILayer["FastAPI Enterprise Gateway (Python 3.10+)"]
+        Auth["JWT & Multi-Tenant RBAC"]
+        Router_Twin["/api/v1/digital-twin"]
+        Router_Txn["/api/v1/transactions"]
+        Router_Tax["/api/v1/tax"]
+        Router_Sim["/api/v1/simulations"]
+        Router_Research["/api/v1/research"]
+        Router_GST["/api/v1/gst"]
+    end
+
+    subgraph CoreEngines["Core Computational & Reasoning Engines"]
+        DT_Engine["Adaptive Tax Digital Twin (DAG State Machine)"]
+        Det_Calc["Deterministic Tax Rules Engine (FA 2024 / AY 2025-26)"]
+        Txn_AI["Transaction Intelligence & Entity Resolution"]
+        Legal_RAG["Self-RAG & Legal GraphRAG Engine"]
+        Sim_Engine["Counterfactual What-If Simulator"]
+        GST_Rec["Section 16(2)(aa) Reconciler"]
+    end
+
+    subgraph DataLayer["Persistence & Vector Infrastructure"]
+        PG["PostgreSQL (Relational Schemas)"]
+        PGV["pgvector (Statutory Bare Act Embeddings)"]
+        PyTorchModel["PyTorch IndianTaxNeuralClassifier (.pt)"]
+        Redis["Redis (Cache & Task Queues)"]
+    end
+
+    ClientLayer --> APILayer
+    APILayer --> CoreEngines
+    CoreEngines --> DataLayer
 ```
-+----------------------------------------------------------------------------------+
-|                            TaxOS Frontend Application                            |
-|                  Next.js App Router | TypeScript | Tailwind CSS                  |
-|                 shadcn/ui | TanStack Query | Recharts | Lucide                   |
-+----------------------------------------+-----------------------------------------+
-                                         | REST / HTTPS
-                                         v
-+----------------------------------------------------------------------------------+
-|                           TaxOS FastAPI Application                              |
-|          OpenAPI v3 | Pydantic v2 | SQLAlchemy v2 | Dependency Injection         |
-+-----+------------------+------------------+-------------------+------------------+
-      |                  |                  |                   |
-      v                  v                  v                   v
-+-------------+  +---------------+  +-----------------+  +-------------------------+
-| Computation |  | Legal Engine  |  | Document AI     |  | GST & Audit Engines     |
-| - FY24-25   |  | - 1961/2025   |  | - Form 16 / 26AS|  | - 2B vs Register        |
-| - FY25-26   |  | - RAG / Vector|  | - AIS / TIS     |  | - Section 16(2) ITC     |
-| - Cap Gains |  | - Citations   |  | - Invoices      |  | - 25+ Rule Audit Checks |
-+------+------+  +-------+-------+  +--------+--------+  +------------+------------+
-       |                 |                   |                        |
-       +-----------------+-------------------+------------------------+
-                                         |
-                                         v
-+----------------------------------------------------------------------------------+
-|                            Database & Storage Layer                              |
-|           PostgreSQL / SQLite Compatible | S3/Local Vault | Redis Cache          |
-+----------------------------------------------------------------------------------+
+
+---
+
+## 2. Financial Data & Document Ingestion Pipeline
+
+```mermaid
+flowchart LR
+    DocUpload["Financial Document / Statement"] --> Parser["PyMuPDF / OCR Parser"]
+    Parser --> Clean["Table & Field Extraction"]
+    Clean --> EntityRes["Entity Resolution (PAN / GSTIN Matching)"]
+    EntityRes --> Classifier["Neuro-Symbolic Classifier"]
+    Classifier --> TwinUpdate["Update Digital Twin Nodes"]
+    TwinUpdate --> AuditTrail["Append Immutable Audit Event"]
 ```
 
-## Module Specifications
+---
 
-### 1. Deterministic Tax Computation
-- **Rules Repository**: Versioned JSON/Python rule definitions for FY 2023-24, FY 2024-25, FY 2025-26.
-- **Old vs. New Regime Comparison**: Automatically calculates deductions (80C, 80D, 80CCD(1B), 24(b), 10(13A) HRA, Standard Deduction) and computes comparative tax liabilities, showing optimal choice and savings.
-- **Capital Gains Engine**:
-  - Handles the Finance Act (No. 2) 2024 cutoff (July 23, 2024).
-  - Short-term listed equity (Sec 111A) at 15% pre-cutoff, 20% post-cutoff.
-  - Long-term listed equity (Sec 112A) at 10% pre-cutoff, 12.5% post-cutoff, with Rs 1.25 Lakh exemption.
-  - Real estate / unlisted shares post-July 23, 2024 at 12.5% without indexation (or optional grandfathering where eligible).
-- **Marginal Relief Engine**: Precise formula implementation for rebate thresholds (Sec 87A) and surcharge transitions (Rs 50 Lakhs, 1 Crore, 2 Crores, 5 Crores).
+## 3. Transaction Intelligence & Entity Resolution
 
-### 2. Legal Knowledge Base & RAG Pipeline
-- Supports dual indexing: Income-tax Act, 1961 and Income-tax Act, 2025.
-- Automated mapping table linking legacy sections to new proposed provisions.
-- Citation validator checks section numbers against official taxonomy before returning answers.
+```mermaid
+flowchart TD
+    RawTxn["Raw Bank / ERP Transaction"] --> Preprocess["Text Normalization & Amount Parsing"]
+    Preprocess --> Heuristics["Statutory Keyword & Threshold Screener"]
+    Heuristics --> FinBERT["Transformer Intent Classifier"]
+    FinBERT --> SectionMap["Statutory Provision Mapping (S. 37, 194J, 32, 194-I)"]
+    SectionMap --> TDSRules{"TDS Applicable?"}
+    TDSRules -- Yes --> FlagTDS["Flag TDS Rate & 40(a)(ia) Compliance"]
+    TDSRules -- No --> FlagITC["Check GST S. 17(5) Blocked Credit"]
+    FlagTDS --> StoredTxn["Persist Transaction with Evidence Links"]
+    FlagITC --> StoredTxn
+```
 
-### 3. Document Intelligence
-- Handles PDF, scanned PDF, Excel, and images.
-- Extracts Form 16 Part A & Part B, Form 26AS TDS credits, and AIS entries.
-- Cross-reconciles Form 16 TDS with 26AS and AIS to detect discrepancies before return generation.
+---
 
-### 4. GST Intelligence & Reconciliation
-- Parses Purchase Register and GSTR-2B datasets.
-- 5-way status classification: `MATCHED`, `VALUE_MISMATCH`, `IN_BOOKS_ONLY`, `IN_2B_ONLY`, `INELIGIBLE_ITC`.
-- Section 16(2) check: 180-day payment rule, GSTR-1 filing status of vendor, active GSTIN check.
+## 4. Legal Reasoning & Self-RAG Retrieval Pipeline
 
-### 5. Audit & Risk Analysis
-- Automated execution of 25+ rule-based checks:
-  - Cash transaction limits (Sec 269SS, Sec 269T).
-  - Presumptive taxation threshold eligibility (Sec 44AD / 44ADA).
-  - High-value credit card / property transactions reported in SFT.
-  - Advance tax installment compliance (Sec 234B & 234C interest).
+```mermaid
+sequenceDiagram
+    autonumber
+    actor TaxProfessional as "Tax Professional"
+    participant Gateway as "FastAPI Gateway"
+    participant SelfRAG as "Self-RAG Controller"
+    participant LegalGraph as "Legal GraphRAG"
+    participant IRAC as "IRAC Reasoning Engine"
+    participant BareAct as "Statutory Repository"
+
+    TaxProfessional->>Gateway: Submit Legal Query (e.g., LTCG S.112A)
+    Gateway->>SelfRAG: Evaluate Query Intent
+    SelfRAG->>SelfRAG: Emit Reflection Token: [Retrieve: YES]
+    SelfRAG->>LegalGraph: Multi-Hop Section Traversal (112A -> 115BAC -> Budget 2024)
+    LegalGraph->>BareAct: Fetch Verified Text & Circulars
+    BareAct-->>SelfRAG: Return Statutorily Verified Clauses
+    SelfRAG->>SelfRAG: Emit Reflection Token: [IsSUP: CONTEXTUAL]
+    SelfRAG->>IRAC: Synthesize Structured Legal Opinion (Issue, Rule, Application, Conclusion)
+    IRAC-->>Gateway: Verified Opinion + Hyperlinked Bare Act Citations
+    Gateway-->>TaxProfessional: Render Answer with Verification Badges
+```
+
+---
+
+## 5. Adaptive Tax Digital Twin Reactive Updates (DAG)
+
+```mermaid
+flowchart TD
+    subgraph Inputs["1. Modified Transaction Input"]
+        TxnDelta["New Expense Added: ₹3,50,000"]
+    end
+
+    subgraph DAG["2. Selective Dependency Invalidation"]
+        NodeSales["NODE_SALES (Unchanged)"]
+        NodeExp["NODE_EXPENSES (Modified: +₹3.5L)"]
+        NodeNetPGBP["NODE_NET_PGBP (Invalidated)"]
+        Node115BAC["NODE_115BAC_SLAB (Invalidated)"]
+        NodeTDS["NODE_TDS_CREDIT (Unchanged)"]
+        NodePayable["NODE_NET_PAYABLE (Invalidated)"]
+
+        NodeSales --> NodeNetPGBP
+        NodeExp --> NodeNetPGBP
+        NodeNetPGBP --> Node115BAC
+        Node115BAC --> NodePayable
+        NodeTDS --> NodePayable
+    end
+
+    subgraph Output["3. Reactive Output"]
+        Recomp["Deterministic Recalculation in 0.55 ms"]
+        Alert["Updated Tax Liability: -₹1,05,000"]
+    end
+
+    Inputs --> NodeExp
+    DAG --> Recomp
+    Recomp --> Alert
+```
+
+---
+
+## 6. Legislative Amendment Impact Analysis (1961 vs 2025)
+
+```mermaid
+flowchart TD
+    OfficialNotice["Official CBDT / Gazette Publication"] --> IngestAmendment["Ingest Amendment Notice"]
+    IngestAmendment --> Diff["Diff Against Verified Bare Act Text"]
+    Diff --> Crosswalk["Check 1961 vs 2025 Crosswalk (e.g., S. 115BAC -> S. 202)"]
+    Crosswalk --> TaxRuleImpact{"Affects Calculation Rule?"}
+    TaxRuleImpact -- Yes --> UpdateRule["Version Tax Calculation Module"]
+    TaxRuleImpact -- No --> UpdateCompliance["Update Compliance Calendar Check"]
+    UpdateRule --> ProfileScanner["Scan Taxpayer Digital Twins for Exposure"]
+    ProfileScanner --> CAAlert["Generate Client Impact Advisory Notice"]
+```
+
+---
+
+## 7. Counterfactual Tax Simulation Engine
+
+```mermaid
+flowchart LR
+    subgraph Baseline["Baseline State"]
+        BaseInc["Gross Business Income"]
+        BaseTax["Current S. 115BAC Liability"]
+    end
+
+    subgraph AlternativeHypothesis["Alternative Scenario"]
+        CapEx["CapEx Investment: ₹20 Lakhs"]
+        Sec32["Section 32(1)(ii) @ 15%"]
+        Sec32a["Section 32(1)(iia) @ 20% Addl Dep"]
+        Conditions{"180-Day Put To Use Satisfied?"}
+    end
+
+    subgraph Solver["Deterministic Solver"]
+        TaxShield["Calculate Tax Shield Differential"]
+        CashImpact["Calculate Net First-Year Cash Outflow"]
+        Checklist["Statutory Condition Checklist"]
+    end
+
+    BaseInc --> Solver
+    CapEx --> Conditions
+    Conditions --> Sec32
+    Conditions --> Sec32a
+    Sec32 --> TaxShield
+    Sec32a --> TaxShield
+    Solver --> CashImpact
+    Solver --> Checklist
+```
+
+---
+
+## 8. Multi-Agent Orchestration Architecture
+
+```mermaid
+flowchart TD
+    Orchestrator["TaxOS Master Orchestrator"] --> DocAgent["Document Intelligence Agent"]
+    Orchestrator --> TxnAgent["Transaction Intelligence Agent"]
+    Orchestrator --> LegalAgent["Legal Research Agent"]
+    Orchestrator --> TaxAgent["Deterministic Tax Computation Agent"]
+    Orchestrator --> GSTAgent["GST Reconciliation Agent"]
+    Orchestrator --> AuditAgent["Statutory Audit Screening Agent"]
+    Orchestrator --> SimAgent["Counterfactual Simulation Agent"]
+
+    DocAgent --> ValLayer["Independent Validation & Evidence Linking Layer"]
+    TxnAgent --> ValLayer
+    LegalAgent --> ValLayer
+    TaxAgent --> ValLayer
+    GSTAgent --> ValLayer
+    AuditAgent --> ValLayer
+    SimAgent --> ValLayer
+
+    ValLayer --> VerifiedOutput["Audit-Ready Certified Output"]
+```
