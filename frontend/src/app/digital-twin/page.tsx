@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import AppShell from "@/components/AppShell";
 import {
   Sparkles,
   GitBranch,
@@ -74,8 +73,7 @@ export default function DigitalTwinPage() {
   };
 
   return (
-    <AppShell>
-      <div className="space-y-6">
+    <div className="space-y-6">
         {/* Header Banner */}
         <div className="bg-[#1C1E5D] text-white p-6 rounded-2xl shadow-lg border border-[#2E2D8E] flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
@@ -345,6 +343,5 @@ export default function DigitalTwinPage() {
           </div>
         )}
       </div>
-    </AppShell>
-  );
-}
+    );
+  }

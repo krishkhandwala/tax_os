@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import AppShell from "@/components/AppShell";
 import {
   TrendingUp,
   CreditCard,
@@ -79,8 +78,7 @@ export default function DashboardPage() {
   };
 
   return (
-    <AppShell>
-      <div className="space-y-6">
+    <div className="space-y-6">
         {/* Top Commercial Demo Bar */}
         <div className="bg-gradient-to-r from-slate-900 via-[#1C1E5D] to-slate-900 text-white p-6 rounded-2xl shadow-xl border border-[#2E2D8E]">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -385,6 +383,5 @@ export default function DashboardPage() {
           </div>
         </div>
       </div>
-    </AppShell>
-  );
-}
+    );
+  }
