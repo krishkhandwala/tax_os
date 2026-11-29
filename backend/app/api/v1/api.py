@@ -11,10 +11,12 @@ from app.api.v1.endpoints import (
     ai_lab,
     transactions,
     digital_twin,
-    simulations
+    simulations,
+    demo
 )
 
 api_router = APIRouter()
+api_router.include_router(demo.router, prefix="/demo", tags=["Interactive Demo & Scenario Testing Data"])
 api_router.include_router(auth.router, prefix="/auth", tags=["Authentication & Tenancy"])
 api_router.include_router(tax.router, prefix="/tax", tags=["Deterministic Tax Computation"])
 api_router.include_router(transactions.router, prefix="/transactions", tags=["Transaction Intelligence & Classification"])
