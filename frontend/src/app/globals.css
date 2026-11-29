@@ -1,0 +1,58 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --brand: #2E2D8E;
+  --brand-light: #4654AC;
+  --brand-dark: #1C1E5D;
+  --accent: #58C034;
+  --background: #070E1E;
+  --foreground: #F8FAFC;
+}
+
+body {
+  background-color: #070E1E;
+  color: #F8FAFC;
+  font-family: 'Plus Jakarta Sans', Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Balaka-style details/summary sidebar collapsible navigation */
+nav details > summary {
+  list-style: none;
+  cursor: pointer;
+}
+nav details > summary::-webkit-details-marker {
+  display: none;
+}
+nav details > summary svg.chevron {
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+nav details[open] > summary svg.chevron {
+  transform: rotate(180deg);
+}
+
+/* Custom Financial Data Table Styling */
+table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0B132B;
+}
+::-webkit-scrollbar-thumb {
+  background: #1E293B;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #334155;
+}
