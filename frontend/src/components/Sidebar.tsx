@@ -12,7 +12,8 @@ import {
   TrendingUp,
   Cpu,
   Sparkles,
-  ChevronRight
+  ChevronRight,
+  Briefcase
 } from "lucide-react";
 
 export default function Sidebar() {
@@ -30,6 +31,13 @@ export default function Sidebar() {
       icon: LayoutDashboard,
       badge: "Core",
       description: "Twin State & Live Tax Position"
+    },
+    {
+      label: "Finance Command Center",
+      href: "/finance",
+      icon: Briefcase,
+      badge: "Recons",
+      description: "2B, 26AS & 43B(h) MSME Audits"
     },
     {
       label: "AI Tax Analyst",
