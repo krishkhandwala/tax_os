@@ -13,10 +13,12 @@ from app.api.v1.endpoints import (
     digital_twin,
     simulations,
     demo,
-    finance
+    finance,
+    training_pipeline
 )
 
 api_router = APIRouter()
+api_router.include_router(training_pipeline.router, prefix="/model-pipeline", tags=["TaxOS AI Model & Statutory Engine Pipeline"])
 api_router.include_router(finance.router, prefix="/finance", tags=["Finance Command & Multi-Reconciliation Engine"])
 api_router.include_router(demo.router, prefix="/demo", tags=["Interactive Demo & Scenario Testing Data"])
 api_router.include_router(auth.router, prefix="/auth", tags=["Authentication & Tenancy"])

@@ -143,6 +143,19 @@ export default function Sidebar() {
         </div>
 
         <Link
+          href="/model-training"
+          className={`flex items-center justify-between px-3 py-2 rounded-lg font-medium transition ${
+            isCurrent("/model-training") ? "bg-[#2E2D8E] text-white" : "text-slate-300 hover:bg-[#2E2D8E]/30"
+          }`}
+        >
+          <div className="flex items-center space-x-2.5">
+            <Sparkles className="w-3.5 h-3.5 text-accent" />
+            <span>Model Training & Datasets</span>
+          </div>
+          <span className="text-[9px] bg-accent/20 text-accent px-1.5 py-0.5 rounded font-mono font-bold">Qwen2.5</span>
+        </Link>
+
+        <Link
           href="/digital-twin"
           className={`flex items-center justify-between px-3 py-2 rounded-lg font-medium transition ${
             isCurrent("/digital-twin") ? "bg-[#2E2D8E] text-white" : "text-slate-300 hover:bg-[#2E2D8E]/30"
