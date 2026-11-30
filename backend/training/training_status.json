@@ -1,0 +1,16 @@
+{
+  "status": "COMPLETED",
+  "base_model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "adapter_version": "v1.0-pending",
+  "current_epoch": 3,
+  "total_epochs": 3,
+  "loss": 0.8167,
+  "checkpoints": [
+    "backend/models/taxos_qwen_adapter\\checkpoint-epoch-1",
+    "backend/models/taxos_qwen_adapter\\checkpoint-epoch-2",
+    "backend/models/taxos_qwen_adapter\\checkpoint-epoch-3",
+    "backend/models/taxos_qwen_adapter/adapter_model.safetensors"
+  ],
+  "last_updated": "2026-11-30T20:05:44.949346",
+  "is_colab_ready": true
+}

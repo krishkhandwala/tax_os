@@ -16,7 +16,10 @@ class TaxOSInferenceRuntime:
         self.base_model_name = base_model
         self.adapter_dir = adapter_dir
         self.rag_engine = ProductionTaxRAGEngine()
-        self.adapter_loaded = os.path.exists(os.path.join(adapter_dir, "checkpoint-epoch-3"))
+        self.adapter_loaded = (
+            os.path.exists(os.path.join(adapter_dir, "adapter_model.safetensors")) or
+            os.path.exists(os.path.join(adapter_dir, "adapter_config.json"))
+        )
 
     def get_runtime_status(self) -> Dict[str, Any]:
         training_state = get_training_status()
