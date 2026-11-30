@@ -13,7 +13,8 @@ import {
   Cpu,
   Sparkles,
   ChevronRight,
-  Briefcase
+  Briefcase,
+  Network
 } from "lucide-react";
 
 export default function Sidebar() {
@@ -141,6 +142,19 @@ export default function Sidebar() {
             Deep Research & Compliance
           </div>
         </div>
+
+        <Link
+          href="/ai-graph"
+          className={`flex items-center justify-between px-3 py-2 rounded-lg font-medium transition ${
+            isCurrent("/ai-graph") ? "bg-[#2E2D8E] text-white" : "text-slate-300 hover:bg-[#2E2D8E]/30"
+          }`}
+        >
+          <div className="flex items-center space-x-2.5">
+            <Network className="w-3.5 h-3.5 text-accent" />
+            <span>AI Knowledge Graph</span>
+          </div>
+          <span className="text-[9px] bg-purple-500/20 text-purple-300 px-1.5 py-0.5 rounded font-mono font-bold">Interactive</span>
+        </Link>
 
         <Link
           href="/graph-rag"
