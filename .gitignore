@@ -18,6 +18,7 @@ ENV/
 *.sqlite
 *.sqlite3
 tax_os.db
+backend/data/taxos_kuzu_db*
 
 # Testing & Cache
 .pytest_cache/

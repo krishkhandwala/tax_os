@@ -19,6 +19,9 @@ class TrainingCategory(str, Enum):
     HISTORICAL_LAW_COMPARISON = "historical_law_comparison"
     CROSS_SECTION_DEPENDENCIES = "cross_section_dependencies"
     TAX_PLANNING = "tax_planning_scenarios"
+    MULTI_HOP_GRAPH_SELF_RAG = "multi_hop_graph_self_rag"
+    STATUTORY_GRAPH_COMPREHENSION = "statutory_graph_comprehension"
+    HALLUCINATION_ABSTENTION = "hallucination_abstention"
 
 
 class TrainingRecord(BaseModel):

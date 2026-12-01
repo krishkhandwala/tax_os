@@ -4,57 +4,66 @@ import React, { useState, useEffect } from "react";
 import {
   GitMerge,
   ShieldCheck,
-  CheckCircle2,
-  AlertTriangle,
   ArrowRight,
   Sparkles,
-  Layers,
   Scale,
-  Calculator,
   Search,
   BookOpen,
-  HelpCircle,
-  Network
+  Network,
+  Cpu,
+  Database,
+  CheckCircle2
 } from "lucide-react";
 
 export default function GraphRAGSelfRAGPage() {
-  const [query, setQuery] = useState("We delayed payment of 15 lakh to an MSME enterprise by 60 days u/s 43B(h)");
+  const [query, setQuery] = useState("A real estate developer built a shopping mall for leasing. Can it claim GST construction ITC despite Section 17(5)?");
   const [analysisResult, setAnalysisResult] = useState<any>(null);
-  const [graphData, setGraphData] = useState<any>(null);
+  const [diagnostics, setDiagnostics] = useState<any>(null);
   const [loading, setLoading] = useState<boolean>(false);
-  const [activeTab, setActiveTab] = useState<string>("reasoning");
+  const [useNeuralModel, setUseNeuralModel] = useState<boolean>(false);
+  const [loadingWeights, setLoadingWeights] = useState<boolean>(false);
 
   const sampleScenarios = [
     {
+      title: "Shopping Mall GST ITC (Safari Retreats SC 2024)",
+      text: "A real estate developer built a shopping mall for leasing. Can it claim GST construction ITC despite Section 17(5)?"
+    },
+    {
       title: "MSME 45-Day Payment Delay (S.43B(h))",
-      text: "We delayed payment of 15 lakh to an MSME enterprise by 60 days u/s 43B(h)"
+      text: "We delayed payment of Rs 15 Lakh to an MSME manufacturer by 60 days beyond agreement. Is it allowed if paid before ITR filing?"
     },
     {
-      title: "Foreign SaaS Software Payments (S.195)",
-      text: "Software license payment of 145000 to Microsoft Ireland without TDS under Section 195"
+      title: "Foreign SaaS Software (Engineering Analysis SC)",
+      text: "We paid Rs 1,45,000 to Microsoft Ireland for Azure SaaS licenses. Must we deduct royalty TDS under Section 195?"
     },
     {
-      title: "Standard Deduction & Slabs (S.115BAC)",
-      text: "Standard deduction on salary under Section 115BAC for Assessment Year 2025-26"
+      title: "Employee PF Late Deposit (Checkmate SC)",
+      text: "Employee PF contribution deposited 4 days after the 15th due date. Does Section 43B protect us?"
     },
     {
-      title: "Employee PF/ESI Late Deposit (S.36(1)(va))",
-      text: "Employee PF contribution deposited 5 days after the 15th due date under Section 36(1)(va)"
-    },
-    {
-      title: "GST Invoice Missing in GSTR-2B (S.16(2)(aa))",
-      text: "Vendor collected 54000 GST but invoice is missing in GSTR-2B under Section 16(2)(aa)"
+      title: "Out-of-Scope Abstention Test",
+      text: "What is the Norwegian offshore maritime oil tax rate in 2030?"
     }
   ];
 
-  const runAnalysis = async (queryText?: string) => {
+  const fetchDiagnostics = async () => {
+    try {
+      const res = await fetch("http://127.0.0.1:8000/api/v1/graph-rag/diagnostics");
+      setDiagnostics(await res.json());
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  const runAnalysis = async (queryText?: string, forceNeural?: boolean) => {
     const q = queryText || query;
+    const neuralFlag = forceNeural !== undefined ? forceNeural : useNeuralModel;
     setLoading(true);
     try {
       const res = await fetch("http://127.0.0.1:8000/api/v1/graph-rag/analyze", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query: q, financial_year: "2024-25" })
+        body: JSON.stringify({ query: q, financial_year: "2024-25", use_neural_model: neuralFlag })
       });
       const data = await res.json();
       setAnalysisResult(data);
@@ -65,19 +74,25 @@ export default function GraphRAGSelfRAGPage() {
     }
   };
 
-  const fetchGraphNodes = async () => {
+  const handleLoadNeuralWeights = async () => {
+    setLoadingWeights(true);
     try {
-      const res = await fetch("http://127.0.0.1:8000/api/v1/graph-rag/graph-nodes");
+      const res = await fetch("http://127.0.0.1:8000/api/v1/model-pipeline/model/load-neural", { method: "POST" });
       const data = await res.json();
-      setGraphData(data);
+      if (data.loaded) {
+        setUseNeuralModel(true);
+      }
+      await fetchDiagnostics();
     } catch (e) {
-      console.error("Failed to fetch graph data", e);
+      console.error(e);
+    } finally {
+      setLoadingWeights(false);
     }
   };
 
   useEffect(() => {
+    fetchDiagnostics();
     runAnalysis();
-    fetchGraphNodes();
   }, []);
 
   return (
@@ -85,28 +100,53 @@ export default function GraphRAGSelfRAGPage() {
       {/* Header Banner */}
       <div className="bg-gradient-to-r from-[#141544] via-[#1C1E5D] to-[#2E2D8E] rounded-2xl p-6 text-white border border-[#3E3CBA] shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="flex items-center space-x-2">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="bg-accent/20 text-accent border border-accent/40 text-[10px] font-mono px-2 py-0.5 rounded font-bold uppercase">
-              Next-Gen Architecture
+              Zero Predefined Rules • Pure Neural + Graph
             </span>
-            <span className="text-xs text-slate-300 font-mono">Temporal Knowledge Graph + Self-RAG (ICLR 2024)</span>
+            <span className="text-xs text-slate-300 font-mono">KùzuDB OpenCypher + HippoRAG PPR + Qwen2.5 DoRA</span>
           </div>
           <h1 className="text-2xl font-bold tracking-tight mt-1">Graph-Augmented Self-RAG Intelligence</h1>
           <p className="text-xs text-slate-300 max-w-2xl mt-1">
-            Traverses multi-hop statutory subgraphs across Acts, Sections, and Supreme Court rulings.
-            Self-RAG critique tokens eradicate hallucinations, while exact rupee figures are verified by deterministic execution.
+            All statutory reasoning comes dynamically from Personalized PageRank subgraph traversal on KùzuDB + your trained Qwen2.5 PEFT neural weights.
+            Zero hardcoded statutory if/elif rules.
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <span className="bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-xs px-3 py-1.5 rounded-xl font-mono flex items-center gap-1.5 font-bold">
-            <ShieldCheck className="w-4 h-4" /> 0% Hallucination Math
+        <div className="flex flex-col items-end gap-2">
+          <button
+            onClick={handleLoadNeuralWeights}
+            disabled={loadingWeights || diagnostics?.neural_runtime?.neural_weights_in_memory}
+            className="bg-accent hover:bg-emerald-600 disabled:bg-emerald-700/60 text-white px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 shadow-md"
+          >
+            {diagnostics?.neural_runtime?.neural_weights_in_memory ? (
+              <><CheckCircle2 className="w-4 h-4" /> Qwen2.5+PEFT Loaded in RAM</>
+            ) : loadingWeights ? (
+              <><Cpu className="w-4 h-4 animate-spin" /> Loading Neural Weights...</>
+            ) : (
+              <><Cpu className="w-4 h-4" /> Load Live Qwen2.5+PEFT Weights</>
+            )}
+          </button>
+          <span className="text-[10px] font-mono text-slate-300">
+            Adapter on Disk: {diagnostics?.neural_runtime?.adapter_loaded ? "Active (73.9 MB)" : "Not Found"}
           </span>
         </div>
       </div>
 
-      {/* Query Bar & Pre-loaded Scenarios */}
+      {/* Query Bar */}
       <div className="bg-white rounded-xl p-5 border border-slate-200 shadow-sm space-y-3">
-        <label className="text-xs font-bold text-slate-600 block">Enter Tax & Statutory Query</label>
+        <div className="flex items-center justify-between">
+          <label className="text-xs font-bold text-slate-600">Enter Indian Tax & Statutory Query</label>
+          <label className="flex items-center gap-2 text-xs font-medium text-slate-600 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={useNeuralModel}
+              onChange={(e) => setUseNeuralModel(e.target.checked)}
+              className="rounded border-slate-300"
+            />
+            Run Live Autoregressive Qwen2.5+PEFT Generation
+          </label>
+        </div>
+
         <div className="flex gap-2">
           <div className="relative flex-1">
             <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
@@ -114,8 +154,9 @@ export default function GraphRAGSelfRAGPage() {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && runAnalysis()}
               className="w-full pl-9 pr-4 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#1C1E5D]"
-              placeholder="e.g. We delayed payment to an MSME enterprise by 50 days..."
+              placeholder="Ask any multi-hop Indian tax, GST, TDS, or Supreme Court precedent question..."
             />
           </div>
           <button
@@ -124,13 +165,12 @@ export default function GraphRAGSelfRAGPage() {
             className="bg-[#1C1E5D] hover:bg-[#2E2D8E] text-white px-5 py-2 rounded-xl text-xs font-bold transition shadow-sm flex items-center gap-1.5 disabled:opacity-50"
           >
             {loading ? <Sparkles className="w-4 h-4 animate-spin" /> : <GitMerge className="w-4 h-4" />}
-            {loading ? "Traversing..." : "Trace Reasoning Path"}
+            {loading ? "Reasoning..." : "Analyze via Graph+AI"}
           </button>
         </div>
 
-        {/* Quick Scenario Chips */}
-        <div className="pt-2 flex flex-wrap gap-2 items-center">
-          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Try Scenarios:</span>
+        <div className="pt-1 flex flex-wrap gap-2 items-center">
+          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Test Queries:</span>
           {sampleScenarios.map((s, idx) => (
             <button
               key={idx}
@@ -146,57 +186,45 @@ export default function GraphRAGSelfRAGPage() {
         </div>
       </div>
 
-      {/* Self-RAG Reflection Token Center */}
+      {/* Self-RAG Reflection Tokens */}
       {analysisResult?.reflection_tokens && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-            <div className="text-[10px] font-mono text-slate-400 font-bold uppercase">Token 1: Retrieval Gating</div>
-            <div className="text-base font-bold text-[#1C1E5D] font-mono mt-1">
-              {analysisResult.reflection_tokens.retrieve}
-            </div>
-            <p className="text-[11px] text-slate-500 mt-1">Routes queries to graph search or deterministic math.</p>
+            <div className="text-[10px] font-mono text-slate-400 font-bold uppercase">Token 1: Retrieval Gate</div>
+            <div className="text-base font-bold text-[#1C1E5D] font-mono mt-1">{analysisResult.reflection_tokens.retrieve}</div>
           </div>
-
           <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
             <div className="text-[10px] font-mono text-slate-400 font-bold uppercase">Token 2: Passage Relevance</div>
-            <div className="text-base font-bold text-blue-600 font-mono mt-1">
-              {analysisResult.reflection_tokens.is_rel}
-            </div>
-            <p className="text-[11px] text-slate-500 mt-1">Scores textual overlap with statutory Bare Act provisions.</p>
+            <div className="text-base font-bold text-blue-600 font-mono mt-1">{analysisResult.reflection_tokens.is_rel}</div>
           </div>
-
           <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
-            <div className="text-[10px] font-mono text-slate-400 font-bold uppercase">Token 3: Faithfulness Grounding</div>
-            <div className="text-base font-bold text-emerald-600 font-mono mt-1">
+            <div className="text-[10px] font-mono text-slate-400 font-bold uppercase">Token 3: Grounded Support</div>
+            <div className={`text-base font-bold font-mono mt-1 ${
+              analysisResult.reflection_tokens.is_sup.includes("INSUFFICIENT") ? "text-amber-600" : "text-emerald-600"
+            }`}>
               {analysisResult.reflection_tokens.is_sup}
             </div>
-            <p className="text-[11px] text-slate-500 mt-1">Verifies every section and rupee amount cited.</p>
           </div>
-
           <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
             <div className="text-[10px] font-mono text-slate-400 font-bold uppercase">Token 4: Utility Rating</div>
-            <div className="text-base font-bold text-purple-600 font-mono mt-1">
-              {analysisResult.reflection_tokens.is_use}
-            </div>
-            <p className="text-[11px] text-slate-500 mt-1">Actionable compliance advice without ambiguity.</p>
+            <div className="text-base font-bold text-purple-600 font-mono mt-1">{analysisResult.reflection_tokens.is_use}</div>
           </div>
         </div>
       )}
 
-      {/* Multi-Hop Reasoning Path Visualization */}
+      {/* Multi-Hop HippoRAG Path + Precedence */}
       {analysisResult?.reasoning_path && analysisResult.reasoning_path.length > 0 && (
         <div className="bg-white rounded-xl p-5 border border-slate-200 shadow-sm space-y-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Network className="w-4 h-4 text-accent" />
-              <h2 className="text-sm font-bold text-[#1C1E5D]">Multi-Hop Statutory Reasoning Path</h2>
+              <h2 className="text-sm font-bold text-[#1C1E5D]">HippoRAG Personalized PageRank Multi-Hop Path</h2>
             </div>
-            <span className="text-xs bg-purple-50 text-purple-700 font-mono px-2.5 py-0.5 rounded-full font-bold">
-              {analysisResult.reasoning_path.length} Statutory Hops
+            <span className="text-[11px] font-mono text-slate-500">
+              {analysisResult.cypher_trace?.engine}: {analysisResult.cypher_trace?.matched_multihop_records ?? 0} Cypher hops verified
             </span>
           </div>
 
-          {/* Path Flow */}
           <div className="flex flex-col md:flex-row items-center gap-3 overflow-x-auto p-3 bg-slate-50 rounded-xl border border-slate-100">
             {analysisResult.reasoning_path.map((nodeTitle: string, index: number) => (
               <React.Fragment key={index}>
@@ -211,7 +239,6 @@ export default function GraphRAGSelfRAGPage() {
             ))}
           </div>
 
-          {/* Precedence Banner */}
           <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg flex items-center gap-2 text-xs text-blue-800">
             <Scale className="w-4 h-4 text-blue-700 shrink-0" />
             <span>{analysisResult.precedence_note}</span>
@@ -219,46 +246,17 @@ export default function GraphRAGSelfRAGPage() {
         </div>
       )}
 
-      {/* Deterministic Execution Handoff Box (When numerical action triggered) */}
-      {analysisResult?.deterministic_execution && (
-        <div className="bg-emerald-50 rounded-xl p-5 border border-emerald-200 shadow-sm space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Calculator className="w-4 h-4 text-emerald-700" />
-              <h3 className="text-sm font-bold text-emerald-900">Deterministic Mathematical Handoff</h3>
-            </div>
-            <span className="text-xs bg-emerald-100 text-emerald-800 font-mono px-2.5 py-0.5 rounded-full font-bold">
-              100% Deterministic Python Proof
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-            <div className="bg-white p-3 rounded-lg border border-emerald-100">
-              <span className="text-slate-400 block text-[10px]">Action Triggered</span>
-              <span className="font-bold text-slate-800">{analysisResult.deterministic_execution.action}</span>
-            </div>
-            <div className="bg-white p-3 rounded-lg border border-emerald-100">
-              <span className="text-slate-400 block text-[10px]">Disallowed Expenditure</span>
-              <span className="font-mono font-bold text-red-600 text-sm">
-                ₹{analysisResult.deterministic_execution.disallowed_expenditure?.toLocaleString("en-IN")}
-              </span>
-            </div>
-            <div className="bg-white p-3 rounded-lg border border-emerald-100">
-              <span className="text-slate-400 block text-[10px]">Estimated Tax Add-Back Penalty (25%)</span>
-              <span className="font-mono font-bold text-emerald-700 text-sm">
-                ₹{analysisResult.deterministic_execution.estimated_corporate_tax_add_back?.toLocaleString("en-IN")}
-              </span>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Legal Opinion Output */}
+      {/* Pure Neural / Graph Legal Opinion */}
       {analysisResult?.legal_opinion && (
         <div className="bg-white rounded-xl p-5 border border-slate-200 shadow-sm space-y-3">
-          <div className="flex items-center gap-2">
-            <BookOpen className="w-4 h-4 text-[#1C1E5D]" />
-            <h3 className="text-sm font-bold text-[#1C1E5D]">Synthesized Statutory Opinion</h3>
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <BookOpen className="w-4 h-4 text-[#1C1E5D]" />
+              <h3 className="text-sm font-bold text-[#1C1E5D]">Synthesized Statutory Reasoning</h3>
+            </div>
+            <span className="text-[10px] font-mono bg-slate-100 text-slate-700 px-2.5 py-1 rounded-full">
+              Engine: {analysisResult.inference_engine}
+            </span>
           </div>
           <div className="text-xs text-slate-700 leading-relaxed whitespace-pre-line bg-slate-50 p-4 rounded-xl border border-slate-100 font-mono">
             {analysisResult.legal_opinion}
@@ -266,30 +264,26 @@ export default function GraphRAGSelfRAGPage() {
         </div>
       )}
 
-      {/* Full Knowledge Graph Node Explorer */}
-      {graphData?.nodes && (
-        <div className="bg-white rounded-xl p-5 border border-slate-200 shadow-sm space-y-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Layers className="w-4 h-4 text-slate-600" />
-              <h3 className="text-sm font-bold text-[#1C1E5D]">Active Knowledge Graph Corpus ({graphData.node_count} Nodes, {graphData.edge_count} Edges)</h3>
-            </div>
-            <span className="text-xs font-mono text-slate-500">AY 2025-26 Active Nodes</span>
+      {/* Ranked PPR Nodes Table */}
+      {analysisResult?.ranked_ppr_nodes && analysisResult.ranked_ppr_nodes.length > 0 && (
+        <div className="bg-white rounded-xl p-5 border border-slate-200 shadow-sm space-y-3">
+          <div className="flex items-center gap-2">
+            <Database className="w-4 h-4 text-purple-700" />
+            <h3 className="text-sm font-bold text-[#1C1E5D]">Activated KùzuDB / HippoRAG Subgraph Nodes</h3>
           </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-80 overflow-y-auto">
-            {graphData.nodes.map((node: any) => (
-              <div key={node.id} className="p-3 bg-slate-50 rounded-lg border border-slate-100 text-xs space-y-1">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {analysisResult.ranked_ppr_nodes.map((n: any) => (
+              <div key={n.node_id} className="p-3 bg-slate-50 rounded-lg border border-slate-100 text-xs space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-[#1C1E5D]">{node.title}</span>
-                  <span className="text-[9px] bg-slate-200 px-1.5 py-0.5 rounded font-mono font-bold">
-                    {node.type}
+                  <span className="font-bold text-[#1C1E5D]">{n.title}</span>
+                  <span className="text-[10px] font-mono bg-purple-100 text-purple-800 px-1.5 py-0.5 rounded font-bold">
+                    PPR: {n.ppr_score}
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-500">{node.description || node.authority}</p>
-                <div className="flex items-center justify-between text-[10px] text-slate-400 pt-1">
-                  <span>Authority: {node.authority}</span>
-                  <span>Precedence Rank: {node.precedence_rank}</span>
+                <p className="text-[11px] text-slate-600">{n.description}</p>
+                <div className="flex justify-between text-[10px] text-slate-400 font-mono pt-1">
+                  <span>{n.authority} • Rank {n.precedence_rank}</span>
+                  <span>Effective {n.effective_from}</span>
                 </div>
               </div>
             ))}
