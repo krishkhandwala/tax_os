@@ -1,0 +1,29 @@
+[
+  {
+    "client_id": "CLI-APEX-001",
+    "name": "Apex Precision Engineering LLP",
+    "gstin": "27AAACA9988D1Z5",
+    "pan": "AAACA9988D",
+    "entity_type": "LLP (Manufacturing)",
+    "tax_rate": 0.3,
+    "filing_period": "Sep 2024 (FY 2024-25)"
+  },
+  {
+    "client_id": "CLI-NEXA-002",
+    "name": "NexaCloud Technologies Pvt Ltd",
+    "gstin": "29AABCN1234F1Z2",
+    "pan": "AABCN1234F",
+    "entity_type": "Private Limited (SaaS)",
+    "tax_rate": 0.25168,
+    "filing_period": "Sep 2024 (FY 2024-25)"
+  },
+  {
+    "client_id": "CLI-BHARAT-003",
+    "name": "Bharat Hardware & Tools Distributors",
+    "gstin": "07AAACB5566G1Z9",
+    "pan": "AAACB5566G",
+    "entity_type": "Trading Firm",
+    "tax_rate": 0.3,
+    "filing_period": "Sep 2024 (FY 2024-25)"
+  }
+]

@@ -1,51 +1,46 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
   Bot,
   Calculator,
-  Receipt,
   CreditCard,
   TrendingUp,
   Cpu,
   Sparkles,
-  ChevronRight,
   Briefcase,
-  Network
+  Network,
+  ChevronDown,
+  ChevronRight,
+  FileCheck2
 } from "lucide-react";
 
 export default function Sidebar() {
   const pathname = usePathname();
+  const [showLab, setShowLab] = useState(false);
 
   const isCurrent = (href: string) => {
     if (href === "/dashboard") return pathname === "/dashboard";
     return pathname.startsWith(href);
   };
 
-  const coreSuites = [
+  const caWorkbenchSuites = [
+    {
+      label: "CA Client Workbench",
+      href: "/finance",
+      icon: Briefcase,
+      badge: "Excel + 2B",
+      description: "2B, MSME 43B(h) & TDS Audits"
+    },
     {
       label: "Executive Dashboard",
       href: "/dashboard",
       icon: LayoutDashboard,
-      badge: "Core",
-      description: "Twin State & Live Tax Position"
-    },
-    {
-      label: "Finance Command Center",
-      href: "/finance",
-      icon: Briefcase,
-      badge: "Recons",
-      description: "2B, 26AS & 43B(h) MSME Audits"
-    },
-    {
-      label: "AI Tax Analyst",
-      href: "/analyst",
-      icon: Bot,
-      badge: "Self-RAG",
-      description: "Bare Act Citations & Opinions"
+      badge: "Overview",
+      description: "Client Tax Position & Risk"
     },
     {
       label: "Tax Calculator (115BAC)",
@@ -55,33 +50,47 @@ export default function Sidebar() {
       description: "Old vs New Regime Savings"
     },
     {
-      label: "Transaction Classifier",
-      href: "/transactions",
-      icon: CreditCard,
-      badge: "TDS / ITC",
-      description: "Auto-detect S.37, 194J, 194-I"
+      label: "Notice & Law Research",
+      href: "/analyst",
+      icon: Bot,
+      badge: "Citations",
+      description: "Bare Act & SC Case Law"
     },
     {
-      label: "GST & 2B Reconciler",
-      href: "/gst",
-      icon: Receipt,
-      badge: "S.16(2)(aa)",
-      description: "Catch Missing Supplier Invoices"
+      label: "Ledger TDS Classifier",
+      href: "/transactions",
+      icon: CreditCard,
+      badge: "194C / J",
+      description: "Flag Missing TDS & S.37"
     },
     {
       label: "What-If Simulator",
       href: "/simulations",
       icon: TrendingUp,
-      badge: "Decision",
-      description: "CapEx & Regime Optimization"
+      badge: "CapEx",
+      description: "S.32 Depreciation & Regimes"
+    },
+    {
+      label: "Tax Audit & Form 3CD",
+      href: "/audit",
+      icon: FileCheck2,
+      badge: "25 Rules",
+      description: "44AB & Disallowance Checklist"
     }
+  ];
+
+  const aiLabTools = [
+    { label: "AI Knowledge Graph", href: "/ai-graph", icon: Network, tag: "KùzuDB" },
+    { label: "Graph-SelfRAG Engine", href: "/graph-rag", icon: TrendingUp, tag: "HippoRAG" },
+    { label: "Model Training Center", href: "/model-training", icon: Sparkles, tag: "Qwen2.5" },
+    { label: "Digital Twin DAG", href: "/digital-twin", icon: Cpu, tag: "0.14ms" }
   ];
 
   return (
     <aside className="w-64 bg-[#1C1E5D] text-white flex flex-col h-screen select-none shrink-0 z-30 border-r border-[#2E2D8E]/60 shadow-xl">
       {/* Brand Header */}
       <div className="h-16 px-5 bg-[#141544] flex items-center justify-between border-b border-[#2E2D8E]/50">
-        <Link href="/dashboard" className="flex items-center space-x-3 group">
+        <Link href="/finance" className="flex items-center space-x-3 group">
           <div className="w-9 h-9 rounded-xl bg-[#2E2D8E] border border-accent/40 flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
               <path d="M4 4H13C16.3137 4 19 6.68629 19 10C19 11.8487 18.1636 13.5022 16.8406 14.6054C18.1636 15.7086 19 17.3621 19 19.2108C19 20.7512 17.7512 22 16.2108 22H4V4Z" stroke="#58C034" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
@@ -92,10 +101,10 @@ export default function Sidebar() {
             <div className="flex items-center space-x-1.5">
               <span className="text-white font-bold tracking-tight text-lg">Tax<span className="text-accent">OS</span></span>
               <span className="text-[9px] bg-accent/20 border border-accent/40 text-accent px-1.5 py-0.2 rounded font-mono font-bold">
-                PRO
+                CA PRO
               </span>
             </div>
-            <p className="text-[10px] text-slate-300 font-medium">India Tax Intelligence Platform</p>
+            <p className="text-[10px] text-slate-300 font-medium">CA Firm Practice Suite</p>
           </div>
         </Link>
       </div>
@@ -103,10 +112,10 @@ export default function Sidebar() {
       {/* Navigation Scroll Area */}
       <nav className="flex-1 overflow-y-auto px-3.5 py-4 space-y-1.5 text-xs" aria-label="TaxOS Main Navigation">
         <div className="text-[10px] font-mono uppercase text-slate-400 px-3 py-1 font-bold tracking-wider">
-          Core Commercial Suites
+          CA Firm Workflows
         </div>
 
-        {coreSuites.map((item, idx) => {
+        {caWorkbenchSuites.map((item, idx) => {
           const Icon = item.icon;
           const active = isCurrent(item.href);
           return (
@@ -135,92 +144,50 @@ export default function Sidebar() {
           );
         })}
 
-        {/* Separator */}
+        {/* Collapsible AI Engine & Lab (Tucked away so CA daily flow stays clean) */}
         <div className="pt-4 pb-1">
           <div className="border-t border-[#2E2D8E]/50 my-1"></div>
-          <div className="text-[10px] font-mono uppercase text-slate-400 px-3 py-1 font-bold tracking-wider">
-            Deep Research & Compliance
-          </div>
+          <button
+            onClick={() => setShowLab(!showLab)}
+            className="w-full flex items-center justify-between text-[10px] font-mono uppercase text-slate-400 hover:text-white px-3 py-1.5 font-bold tracking-wider transition"
+          >
+            <span>AI Engine &amp; Lab (Admin)</span>
+            {showLab ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
+          </button>
         </div>
 
-        <Link
-          href="/ai-graph"
-          className={`flex items-center justify-between px-3 py-2 rounded-lg font-medium transition ${
-            isCurrent("/ai-graph") ? "bg-[#2E2D8E] text-white" : "text-slate-300 hover:bg-[#2E2D8E]/30"
-          }`}
-        >
-          <div className="flex items-center space-x-2.5">
-            <Network className="w-3.5 h-3.5 text-accent" />
-            <span>AI Knowledge Graph</span>
-          </div>
-          <span className="text-[9px] bg-purple-500/20 text-purple-300 px-1.5 py-0.5 rounded font-mono font-bold">Interactive</span>
-        </Link>
-
-        <Link
-          href="/graph-rag"
-          className={`flex items-center justify-between px-3 py-2 rounded-lg font-medium transition ${
-            isCurrent("/graph-rag") ? "bg-[#2E2D8E] text-white" : "text-slate-300 hover:bg-[#2E2D8E]/30"
-          }`}
-        >
-          <div className="flex items-center space-x-2.5">
-            <TrendingUp className="w-3.5 h-3.5 text-accent" />
-            <span>GraphRAG & Self-RAG</span>
-          </div>
-          <span className="text-[9px] bg-accent/20 text-accent px-1.5 py-0.5 rounded font-mono font-bold">Multi-Hop</span>
-        </Link>
-
-        <Link
-          href="/model-training"
-          className={`flex items-center justify-between px-3 py-2 rounded-lg font-medium transition ${
-            isCurrent("/model-training") ? "bg-[#2E2D8E] text-white" : "text-slate-300 hover:bg-[#2E2D8E]/30"
-          }`}
-        >
-          <div className="flex items-center space-x-2.5">
-            <Sparkles className="w-3.5 h-3.5 text-accent" />
-            <span>Model Training & Datasets</span>
-          </div>
-          <span className="text-[9px] bg-accent/20 text-accent px-1.5 py-0.5 rounded font-mono font-bold">Qwen2.5</span>
-        </Link>
-
-        <Link
-          href="/digital-twin"
-          className={`flex items-center justify-between px-3 py-2 rounded-lg font-medium transition ${
-            isCurrent("/digital-twin") ? "bg-[#2E2D8E] text-white" : "text-slate-300 hover:bg-[#2E2D8E]/30"
-          }`}
-        >
-          <div className="flex items-center space-x-2.5">
-            <Cpu className="w-3.5 h-3.5 text-slate-400" />
-            <span>Digital Twin DAG View</span>
-          </div>
-          <span className="text-[9px] font-mono text-slate-400">0.55ms</span>
-        </Link>
-
-        <Link
-          href="/audit"
-          className={`flex items-center justify-between px-3 py-2 rounded-lg font-medium transition ${
-            isCurrent("/audit") ? "bg-[#2E2D8E] text-white" : "text-slate-300 hover:bg-[#2E2D8E]/30"
-          }`}
-        >
-          <div className="flex items-center space-x-2.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-            <span>Tax Audit & Form 3CD</span>
-          </div>
-          <span className="text-[9px] font-mono text-slate-400">25 Rules</span>
-        </Link>
+        {showLab && aiLabTools.map((tool, idx) => {
+          const Icon = tool.icon;
+          return (
+            <Link
+              key={idx}
+              href={tool.href}
+              className={`flex items-center justify-between px-3 py-2 rounded-lg font-medium transition ${
+                isCurrent(tool.href) ? "bg-[#2E2D8E] text-white" : "text-slate-300 hover:bg-[#2E2D8E]/30"
+              }`}
+            >
+              <div className="flex items-center space-x-2.5">
+                <Icon className="w-3.5 h-3.5 text-slate-400" />
+                <span>{tool.label}</span>
+              </div>
+              <span className="text-[9px] font-mono text-slate-400">{tool.tag}</span>
+            </Link>
+          );
+        })}
       </nav>
 
-      {/* Footer Info & Demo Scenario Tag */}
+      {/* Footer Quick Export Tip */}
       <div className="p-3.5 bg-[#141544] border-t border-[#2E2D8E]/50 text-xs">
         <div className="bg-[#1C1E5D] p-2.5 rounded-xl border border-[#2E2D8E] flex items-center justify-between">
           <div className="flex items-center space-x-2">
-            <Sparkles className="w-4 h-4 text-accent" />
+            <Briefcase className="w-4 h-4 text-accent" />
             <div>
-              <span className="text-[11px] font-bold text-white block">Ready to Demo</span>
-              <span className="text-[9px] text-slate-400">4 Pre-loaded Test Datasets</span>
+              <span className="text-[11px] font-bold text-white block">Excel Working Papers</span>
+              <span className="text-[9px] text-slate-400">Upload .xlsx / 2B .json</span>
             </div>
           </div>
-          <Link href="/dashboard" className="text-accent hover:underline text-xs font-bold">
-            Test
+          <Link href="/finance" className="text-accent hover:underline text-xs font-bold">
+            Open
           </Link>
         </div>
       </div>

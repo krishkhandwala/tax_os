@@ -15,10 +15,12 @@ from app.api.v1.endpoints import (
     demo,
     finance,
     training_pipeline,
-    graph_rag
+    graph_rag,
+    ca_workbench
 )
 
 api_router = APIRouter()
+api_router.include_router(ca_workbench.router, prefix="/ca", tags=["CA Firm Monthly Compliance Workbench"])
 api_router.include_router(graph_rag.router, prefix="/graph-rag", tags=["Temporal GraphRAG & Self-RAG Engine"])
 api_router.include_router(training_pipeline.router, prefix="/model-pipeline", tags=["TaxOS AI Model & Statutory Engine Pipeline"])
 api_router.include_router(finance.router, prefix="/finance", tags=["Finance Command & Multi-Reconciliation Engine"])
