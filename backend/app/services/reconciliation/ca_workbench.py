@@ -25,6 +25,11 @@ from backend.app.services.reconciliation.excel_parser import (
     normalize_invoice_number,
     extract_invoice_tail
 )
+from backend.retrieval.graph_self_rag import GraphAugmentedSelfRAG
+from backend.knowledge_graph.graph import TemporalKnowledgeGraph
+
+_SHARED_KG = TemporalKnowledgeGraph(enable_kuzu=False)
+_GRAPH_SELFRAG = GraphAugmentedSelfRAG(graph=_SHARED_KG)
 try:
     from backend.app.services.reconciliation.finance_reconciler import (
         SAMPLE_PURCHASE_REGISTER,
@@ -100,28 +105,22 @@ def add_ca_client(name: str, gstin: str, pan: str, entity_type: str = "Private L
 
 
 def _detect_tds_risk(inv: Dict[str, Any]) -> Optional[Dict[str, Any]]:
-    """Checks if an expense row looks like a service/contract/rent payment missing TDS u/s 194C/194J/194-I."""
-    if float(inv.get("tds_deducted", 0.0)) > 0:
-        return None
-    text = f"{inv.get('supplier_name', '')} {inv.get('description', '')}".lower()
+    """Infers TDS & cross-statute RCM obligations via HippoRAG Knowledge Graph + Self-RAG."""
     taxable = float(inv.get("taxable_value", 0.0))
-    if taxable < 30000.0:
+    tds_ded = float(inv.get("tds_deducted", 0.0))
+    if tds_ded > 0 or taxable < 30000.0:
         return None
 
-    rule = None
-    if any(k in text for k in ["legal", "advocate", "audit", "consult", "architect", "advisory", "retainer", "chartered", "professional", "software"]):
-        rule = ("Section 194J (10% Professional / 2% Technical)", 0.10, 30000.0)
-    elif any(k in text for k in ["rent", "lease", "office space", "warehouse", "godown"]):
-        if taxable >= 240000.0:
-            rule = ("Section 194-I (10% Building / 2% Plant Rent)", 0.10, 240000.0)
-    elif any(k in text for k in ["contractor", "fabrication", "AMC", "amc", "maintenance", "labour", "transport", "freight", "security", "catering"]):
-        rule = ("Section 194C (1% Ind / 2% Company Contractor)", 0.02, 30000.0)
-
-    if not rule:
+    res = _GRAPH_SELFRAG.infer_invoice_compliance(
+        supplier_name=inv.get("supplier_name", ""),
+        description=inv.get("description", ""),
+        taxable_value=taxable,
+        tds_deducted=tds_ded
+    )
+    tds_inf = res.get("tds_inference")
+    if not tds_inf or tds_inf["status"] != "MISSING_TDS_RISK":
         return None
 
-    sec_label, rate, _ = rule
-    disallowance_30_pct = round(taxable * 0.30, 2)
     return {
         "invoice_number": inv["invoice_number"],
         "supplier_name": inv.get("supplier_name", ""),
@@ -129,14 +128,17 @@ def _detect_tds_risk(inv: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         "description": inv.get("description") or inv.get("supplier_name", ""),
         "taxable_value": taxable,
         "tds_deducted": 0.0,
-        "expected_tds": round(taxable * rate, 2),
-        "applicable_section": sec_label,
-        "disallowance_40a_ia": disallowance_30_pct,
-        "note": f"No TDS deducted. Risks 30% expenditure disallowance (Rs {disallowance_30_pct:,.0f}) u/s 40(a)(ia)."
+        "expected_tds": tds_inf["expected_tds"],
+        "applicable_section": tds_inf["applicable_section"],
+        "disallowance_40a_ia": tds_inf["disallowance_40a_ia"],
+        "graph_path": tds_inf.get("graph_path", []),
+        "self_rag_tokens": tds_inf.get("self_rag_tokens", {}),
+        "note": tds_inf["note"]
     }
 
 
 def _detect_msme_43bh_risk(inv: Dict[str, Any], as_of_date: str = "2024-11-20") -> Optional[Dict[str, Any]]:
+    """Evaluates MSME Section 43B(h) & Trader OM 2021 exceptions via Knowledge Graph + Self-RAG."""
     if not inv.get("is_msme"):
         return None
     inv_date_str = inv.get("invoice_date") or "2024-09-01"
@@ -148,21 +150,31 @@ def _detect_msme_43bh_risk(inv: Dict[str, Any], as_of_date: str = "2024-11-20") 
     except Exception:
         return None
 
-    if days_taken > 45 or (not pay_date_str and days_taken >= 35):
-        amt = float(inv.get("total_value") or inv.get("taxable_value", 0.0))
-        status = "DISALLOWED_OVER_45_DAYS" if days_taken > 45 else "DUE_SOON_WARNING"
-        return {
-            "invoice_number": inv["invoice_number"],
-            "supplier_name": inv.get("supplier_name", ""),
-            "invoice_date": inv_date_str,
-            "payment_date": pay_date_str or "UNPAID",
-            "days_outstanding": days_taken,
-            "payable_amount": amt,
-            "status": status,
-            "tax_add_back_30pct": round(amt * 0.30, 2) if days_taken > 45 else 0.0,
-            "note": f"{days_taken} days elapsed (Sec 15 MSMED cap: 45 days). {'Disallowed u/s 43B(h)!' if days_taken > 45 else 'Pay immediately to avoid 43B(h) disallowance.'}"
-        }
-    return None
+    amt = float(inv.get("total_value") or inv.get("taxable_value", 0.0))
+    res = _GRAPH_SELFRAG.infer_invoice_compliance(
+        supplier_name=inv.get("supplier_name", ""),
+        description=inv.get("description", ""),
+        taxable_value=amt,
+        is_msme=True,
+        days_outstanding=days_taken
+    )
+    msme_inf = res.get("msme_inference")
+    if not msme_inf:
+        return None
+
+    return {
+        "invoice_number": inv["invoice_number"],
+        "supplier_name": inv.get("supplier_name", ""),
+        "invoice_date": inv_date_str,
+        "payment_date": pay_date_str or "UNPAID",
+        "days_outstanding": days_taken,
+        "payable_amount": amt,
+        "status": msme_inf["status"],
+        "tax_add_back_30pct": msme_inf["tax_add_back_30pct"],
+        "graph_path": msme_inf.get("graph_path", []),
+        "self_rag_tokens": msme_inf.get("self_rag_tokens", {}),
+        "note": msme_inf["note"]
+    }
 
 
 def run_ca_purchase_audit(

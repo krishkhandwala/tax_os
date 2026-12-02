@@ -555,7 +555,21 @@ export default function CAFirmWorkbenchPage() {
                           <td className="py-2 px-3 font-semibold">{m.supplier_name}</td>
                           <td className="py-2 px-3 font-mono text-red-600 font-bold">{m.days_outstanding} days</td>
                           <td className="py-2 px-3 text-right font-mono">₹{m.payable_amount?.toLocaleString("en-IN")}</td>
-                          <td className="py-2 px-3 text-[11px]">{m.note}</td>
+                          <td className="py-2 px-3 text-[11px] space-y-1">
+                            <div>{m.note}</div>
+                            {m.graph_path && m.graph_path.length > 0 && (
+                              <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
+                                <span className="bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded font-bold">
+                                  Graph: {m.graph_path.join(" → ")}
+                                </span>
+                                {m.self_rag_tokens?.is_sup && (
+                                  <span className="bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-bold">
+                                    {m.self_rag_tokens.is_sup}
+                                  </span>
+                                )}
+                              </div>
+                            )}
+                          </td>
                         </tr>
                       ))}
                       {(auditData?.msme_43bh_flags?.length || 0) === 0 && (
@@ -589,7 +603,26 @@ export default function CAFirmWorkbenchPage() {
                           </td>
                           <td className="py-2 px-3 text-right font-mono">₹{t.taxable_value?.toLocaleString("en-IN")}</td>
                           <td className="py-2 px-3 text-right font-mono text-purple-700 font-bold">₹{t.expected_tds?.toLocaleString("en-IN")}</td>
-                          <td className="py-2 px-3 text-[11px]">{t.applicable_section} — {t.note}</td>
+                          <td className="py-2 px-3 text-[11px] space-y-1">
+                            <div><span className="font-bold text-[#1C1E5D]">{t.applicable_section}</span> — {t.note}</div>
+                            {t.graph_path && t.graph_path.length > 0 && (
+                              <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono">
+                                <span className="bg-purple-100 text-purple-900 px-1.5 py-0.5 rounded font-bold">
+                                  Graph: {t.graph_path.join(" → ")}
+                                </span>
+                                {t.self_rag_tokens?.is_rel && (
+                                  <span className="bg-blue-100 text-blue-800 px-1.5 py-0.5 rounded font-bold">
+                                    {t.self_rag_tokens.is_rel}
+                                  </span>
+                                )}
+                                {t.self_rag_tokens?.is_sup && (
+                                  <span className="bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-bold">
+                                    {t.self_rag_tokens.is_sup}
+                                  </span>
+                                )}
+                              </div>
+                            )}
+                          </td>
                         </tr>
                       ))}
                       {(auditData?.tds_risk_flags?.length || 0) === 0 && (

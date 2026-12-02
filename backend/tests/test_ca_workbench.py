@@ -63,3 +63,40 @@ def test_real_excel_and_gstr2b_json_end_to_end():
     assert "Executive Summary" in wb.sheetnames
     assert "MSME 43B(h) & TDS" in wb.sheetnames
     wb.close()
+
+
+def test_graph_self_rag_replaces_rigid_rules_with_precedent_exceptions():
+    from backend.retrieval.graph_self_rag import GraphAugmentedSelfRAG
+    rag = GraphAugmentedSelfRAG()
+
+    # 1. Foreign SaaS software should NOT trigger blind TDS because Engineering Analysis (SC) is in the Graph
+    saas = rag.infer_invoice_compliance(
+        supplier_name="Microsoft Ireland Operations",
+        description="Azure Cloud SaaS Subscription",
+        taxable_value=145000.0,
+        tds_deducted=0.0
+    )
+    assert saas["tds_inference"]["status"] == "EXEMPT_BY_SC_PRECEDENT"
+    assert "JUDGMENT_ENG_ANALYSIS" in saas["tds_inference"]["graph_path"]
+
+    # 2. MSME Wholesale Trader should hit CIRCULAR_MSME_TRADERS exception (0 disallowance)
+    trader = rag.infer_invoice_compliance(
+        supplier_name="Bharat Wholesale Trader",
+        description="Retail & Wholesale Hardware Trading Supplies",
+        taxable_value=200000.0,
+        is_msme=True,
+        days_outstanding=60
+    )
+    assert trader["msme_inference"]["status"] == "EXEMPT_TRADER_OM_2021"
+    assert trader["msme_inference"]["tax_add_back_30pct"] == 0.0
+
+    # 3. Domestic Legal Retainer should trigger 194J + 9(3) RCM cross-statute path
+    legal = rag.infer_invoice_compliance(
+        supplier_name="Shardul Legal & Advisory LLP",
+        description="Corporate Legal Retainer",
+        taxable_value=150000.0,
+        tds_deducted=0.0
+    )
+    assert legal["tds_inference"]["status"] == "MISSING_TDS_RISK"
+    assert legal["tds_inference"]["expected_tds"] == 15000.0
+    assert any("9(3)" in p for p in legal["tds_inference"]["graph_path"])

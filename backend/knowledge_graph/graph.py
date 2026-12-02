@@ -194,7 +194,7 @@ class TemporalKnowledgeGraph:
         self.add_node("SEC_194I", "SECTION", "Section 194-I: TDS on Commercial Rent", "1994-06-01",
                       description="TDS on rent exceeding ₹2,40,000/FY: 2% for plant/machinery/equipment; 10% for land, building, or furniture.")
         self.add_node("SEC_194J", "SECTION", "Section 194J: TDS on Professional & Technical Services", "1995-07-01",
-                      description="TDS @ 10% on professional fees, royalty, director sitting fees (no threshold for directors); 2% on Fees for Technical Services (FTS) & call centres. General threshold ₹30,000/FY.")
+                      description="TDS @ 10% on professional fees (legal, advocate, law firm, corporate retainer, audit, consultancy, architecture), royalty, director sitting fees (no threshold for directors); 2% on Fees for Technical Services (FTS) & call centres. General threshold ₹30,000/FY.")
         self.add_node("SEC_194Q", "SECTION", "Section 194Q: TDS on Purchase of Goods (> ₹50 Lakh)", "2021-07-01",
                       description="Buyer with prior FY turnover > ₹10 Cr must deduct 0.1% TDS on resident goods purchases exceeding ₹50 Lakh in current FY. Overrides TCS u/s 206C(1H).")
         self.add_node("SEC_195", "SECTION", "Section 195: Withholding Tax on Payments to Non-Residents", "1962-04-01",
@@ -433,7 +433,7 @@ class TemporalKnowledgeGraph:
             if node["type"] == "JUDGMENT" and any(re.search(rf"\b{re.escape(w)}\b", q_lower) for w in node["title"].lower().split()[:2] if len(w) > 4):
                 score += 0.40
 
-            if score >= 0.14:
+            if score >= 0.075:
                 scored.append((nid, round(score, 4)))
 
         scored.sort(key=lambda x: x[1], reverse=True)

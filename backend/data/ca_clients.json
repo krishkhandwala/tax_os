@@ -25,5 +25,14 @@
     "entity_type": "Trading Firm",
     "tax_rate": 0.3,
     "filing_period": "Sep 2024 (FY 2024-25)"
+  },
+  {
+    "client_id": "CLI-MEHTAC-004",
+    "name": "Mehta  Clients",
+    "gstin": "230020203390293",
+    "pan": "23323232\\2",
+    "entity_type": "Private Limited",
+    "tax_rate": 0.25168,
+    "filing_period": "FY 2024-25"
   }
 ]
