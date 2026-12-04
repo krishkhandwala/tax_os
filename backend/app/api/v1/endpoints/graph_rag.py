@@ -224,3 +224,21 @@ def search_subgraph(query: str = Query(..., description="Query to illuminate via
         "cypher_trace": ppr.get("cypher_trace"),
         "reasoning_path": reasoning_path
     }
+
+
+@router.get("/hydradb/status")
+def get_hydradb_status():
+    """Returns HydraDB SDK & connection status."""
+    return kg.hydradb_connector.get_status()
+
+
+@router.post("/hydradb/sync")
+def sync_graph_to_hydradb():
+    """Syncs the 58-node TaxOS Statutory Knowledge Graph & relationships into HydraDB."""
+    return kg.hydradb_connector.sync_knowledge_graph(kg.nodes, kg.edges)
+
+
+@router.post("/hydradb/query")
+def query_hydradb(dto: GraphQueryDTO):
+    """Queries HydraDB with graph_context=True and temporal_reasoning=True."""
+    return kg.hydradb_connector.query(dto.query)

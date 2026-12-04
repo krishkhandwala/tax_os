@@ -18,6 +18,7 @@ from sklearn.metrics.pairwise import cosine_similarity
 
 from backend.knowledge_graph.kuzu_store import KuzuGraphStore
 from backend.knowledge_graph.neo4j_connector import ExternalNeo4jConnector
+from backend.knowledge_graph.hydradb_connector import HydraDBConnector
 
 
 class TemporalKnowledgeGraph:
@@ -40,6 +41,7 @@ class TemporalKnowledgeGraph:
 
         self.kuzu_store: Optional[KuzuGraphStore] = None
         self.neo4j_connector = ExternalNeo4jConnector()
+        self.hydradb_connector = HydraDBConnector()
 
         self._initialize_statutory_corpus()
         self._build_analytics_and_vectors()
@@ -623,6 +625,7 @@ class TemporalKnowledgeGraph:
             "networkx_version": nx.__version__,
             "kuzu_db": self.kuzu_store.get_stats() if self.kuzu_store else {"enabled": False},
             "external_neo4j": self.neo4j_connector.get_status(),
+            "hydradb": self.hydradb_connector.get_status(),
             "algorithms_active": [
                 "HippoRAG Personalized PageRank (nx.pagerank)",
                 "Microsoft GraphRAG Louvain Communities (nx.community.louvain_communities)",

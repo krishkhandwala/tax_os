@@ -63,3 +63,14 @@ def test_144_record_graph_selfrag_dataset_valid():
     assert tr["is_clean"] is True and tr["valid_records"] >= 100
     assert va["is_clean"] is True and va["valid_records"] >= 10
     assert te["is_clean"] is True and te["valid_records"] >= 10
+
+
+def test_hydradb_connector_and_graph_payload():
+    kg = TemporalKnowledgeGraph(enable_kuzu=False)
+    status = kg.hydradb_connector.get_status()
+    assert status["sdk_installed"] is True
+    assert status["database"] == "taxos_india_tax"
+
+    payload = kg.hydradb_connector.build_graph_payload(kg.nodes, kg.edges)
+    assert len(payload["entities"]) == len(kg.nodes)
+    assert len(payload["relations"]) == len(kg.edges)
