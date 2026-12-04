@@ -4,7 +4,6 @@ Tracks statutory filing deadlines, advance tax schedules, and penalty estimation
 """
 
 from typing import List, Dict, Any
-from datetime import date, datetime
 
 
 class StatutoryObligation:
@@ -51,8 +50,11 @@ class ComplianceEngine:
 
     def compute_late_filing_penalty(self, tax_payable: float, days_delayed: int, is_audited: bool = False, turnover: float = 0.0) -> Dict[str, Any]:
         """Calculates statutory interest under Section 234A and fees under 234F / 271B."""
+        days_delayed = max(0, days_delayed)
+        tax_payable = max(0.0, tax_payable)
+
         # Section 234A: Simple interest @ 1% per month or part of a month
-        months_delayed = (days_delayed + 29) // 30
+        months_delayed = (days_delayed + 29) // 30 if days_delayed > 0 else 0
         interest_234a = round(tax_payable * 0.01 * months_delayed, 2)
 
         # Section 234F fee
