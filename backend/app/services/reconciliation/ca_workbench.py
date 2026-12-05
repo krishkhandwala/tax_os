@@ -25,6 +25,11 @@ from backend.app.services.reconciliation.excel_parser import (
     normalize_invoice_number,
     extract_invoice_tail
 )
+from backend.app.services.reconciliation.india_compliance_validators import (
+    validate_gstin,
+    validate_place_of_supply,
+    check_blocked_itc_17_5
+)
 from backend.retrieval.graph_self_rag import GraphAugmentedSelfRAG
 from backend.knowledge_graph.graph import TemporalKnowledgeGraph
 
@@ -214,6 +219,7 @@ def run_ca_purchase_audit(
     missing_in_books = []
     msme_flags = []
     tds_flags = []
+    compliance_flags = []
 
     total_books_itc = 0.0
     eligible_itc = 0.0
@@ -225,6 +231,38 @@ def run_ca_purchase_audit(
         b_tax = float(b.get("gst_amount", 0.0))
         b_taxable = float(b.get("taxable_value", 0.0))
         total_books_itc += b_tax
+
+        # Run India Compliance Open-Source Validators (GSTIN Mod-36, Place of Supply, Sec 17(5))
+        if b_gstin:
+            g_check = validate_gstin(b_gstin)
+            if not g_check["valid"]:
+                compliance_flags.append({
+                    "invoice_number": b_inv_no,
+                    "supplier_name": b.get("supplier_name", ""),
+                    "issue_type": "INVALID_GSTIN_CHECKSUM",
+                    "severity": "HIGH",
+                    "note": g_check["error"]
+                })
+            pos_check = validate_place_of_supply(
+                client_gstin=client.get("gstin", ""),
+                supplier_gstin=b_gstin,
+                igst=float(b.get("igst", 0.0)),
+                cgst=float(b.get("cgst", 0.0)),
+                sgst=float(b.get("sgst", 0.0))
+            )
+            if pos_check:
+                compliance_flags.append({
+                    "invoice_number": b_inv_no,
+                    "supplier_name": b.get("supplier_name", ""),
+                    **pos_check
+                })
+        blk_check = check_blocked_itc_17_5(b.get("description", ""), b.get("supplier_name", ""))
+        if blk_check:
+            compliance_flags.append({
+                "invoice_number": b_inv_no,
+                "supplier_name": b.get("supplier_name", ""),
+                **blk_check
+            })
 
         # Run MSME & TDS checks on every purchase row
         msme_hit = _detect_msme_43bh_risk(b, as_of_date=as_of_date)
@@ -370,7 +408,8 @@ def run_ca_purchase_audit(
             "msme_43bh_flag_count": len(msme_flags),
             "msme_disallowed_amount": round(sum(m["payable_amount"] for m in msme_flags if m["status"] == "DISALLOWED_OVER_45_DAYS"), 2),
             "tds_risk_flag_count": len(tds_flags),
-            "tds_40a_ia_disallowance": round(sum(t["disallowance_40a_ia"] for t in tds_flags), 2)
+            "tds_40a_ia_disallowance": round(sum(t["disallowance_40a_ia"] for t in tds_flags), 2),
+            "compliance_validation_flag_count": len(compliance_flags)
         },
         "matched": matched,
         "mismatched": mismatched,
@@ -378,6 +417,7 @@ def run_ca_purchase_audit(
         "missing_in_books": missing_in_books,
         "msme_43bh_flags": msme_flags,
         "tds_risk_flags": tds_flags,
+        "compliance_validation_flags": compliance_flags,
         "vendor_followups": followup_drafts
     }
 

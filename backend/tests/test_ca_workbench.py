@@ -100,3 +100,32 @@ def test_graph_self_rag_replaces_rigid_rules_with_precedent_exceptions():
     assert legal["tds_inference"]["status"] == "MISSING_TDS_RISK"
     assert legal["tds_inference"]["expected_tds"] == 15000.0
     assert any("9(3)" in p for p in legal["tds_inference"]["graph_path"])
+
+
+def test_india_compliance_validators():
+    from backend.app.services.reconciliation.india_compliance_validators import (
+        compute_gstin_checksum,
+        validate_gstin,
+        validate_place_of_supply,
+        check_blocked_itc_17_5
+    )
+
+    # Valid GSTIN with computed Luhn Mod-36 check digit
+    base14 = "27AABCU9603R1Z"
+    valid_gstin = base14 + compute_gstin_checksum(base14)
+    res = validate_gstin(valid_gstin)
+    assert res["valid"] is True
+    assert res["state_name"] == "Maharashtra"
+    assert res["entity_type"] == "Company"
+
+    # Tampered last character must fail checksum
+    bad = validate_gstin(base14 + ("0" if valid_gstin[-1] != "0" else "1"))
+    assert bad["valid"] is False
+
+    # Place-of-supply mismatch: Maharashtra -> Maharashtra charged IGST
+    pos = validate_place_of_supply("27AAACA9988D1Z5", "27AAACB1234D1Z5", igst=18000.0, cgst=0.0, sgst=0.0)
+    assert pos is not None and pos["issue_type"] == "WRONG_TAX_HEAD_INTRA_STATE"
+
+    # Section 17(5) blocked credit on catering
+    blk = check_blocked_itc_17_5("Team lunch and outdoor catering services", "Taj Catering")
+    assert blk is not None and blk["issue_type"] == "BLOCKED_ITC_SEC_17_5"
